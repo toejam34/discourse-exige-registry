@@ -120,6 +120,11 @@
     }
   }
 
+  .unclaimed-badge {
+    font-style: italic;
+    color: var(--primary-medium);
+  }
+
   .side-badge {
     font-family: var(--d-font-family--monospace, monospace);
     font-weight: 700;

@@ -4,6 +4,8 @@ en:
       title: "Exige Registry"
       register_button: "Register Your Exige"
       edit_button: "Edit Entry"
+      claim_button: "Claim"
+      unclaimed: "Unclaimed"
       no_results: "No cars found matching your criteria."
       pagination: "Page {{current}} of {{total}}"
       filters:

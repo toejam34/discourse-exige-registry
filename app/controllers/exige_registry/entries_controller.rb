@@ -6,7 +6,7 @@ module ::ExigeRegistry
 
     skip_before_action :check_xhr, only: :index
     before_action :ensure_registry_enabled
-    before_action :ensure_logged_in, only: %i[create update destroy]
+    before_action :ensure_logged_in, only: %i[create update destroy claim]
     before_action :ensure_user_can_add, only: :create
 
     def index
@@ -68,6 +68,20 @@ module ::ExigeRegistry
 
       entry.destroy!
       render json: success_json
+    end
+
+    def claim
+      entry = ::ExigeRegistry::ExigeRegistryEntry.find(params[:id])
+      raise Discourse::InvalidAccess if entry.user_id.present?
+
+      entry.user = current_user
+      entry.username = current_user.username
+
+      if entry.save
+        render_serialized(entry, ::ExigeRegistry::ExigeRegistryEntrySerializer)
+      else
+        render_json_error(entry)
+      end
     end
 
     private

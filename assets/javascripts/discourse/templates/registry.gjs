@@ -64,13 +64,17 @@ import i18n from "discourse/helpers/i18n";
           {{#each @model.entries as |entry|}}
             <tr>
               <td class="member-col">
-                {{#if entry.avatar_url}}
-                  <a href="/u/{{entry.username}}">
-                    <img src={{entry.avatar_url}} alt="" width="32" height="32" />
+                {{#if entry.user_id}}
+                  {{#if entry.avatar_url}}
+                    <a href="/u/{{entry.username}}">
+                      <img src={{entry.avatar_url}} alt="" width="32" height="32" />
+                      <span>{{entry.username}}</span>
+                    </a>
+                  {{else}}
                     <span>{{entry.username}}</span>
-                  </a>
+                  {{/if}}
                 {{else}}
-                  <span>{{entry.username}}</span>
+                  <span class="unclaimed-badge">{{i18n "exige_registry.unclaimed"}}</span>
                 {{/if}}
               </td>
               <td class="build-col">{{entry.build_number}}</td>
@@ -88,6 +92,13 @@ import i18n from "discourse/helpers/i18n";
                     @icon="pencil-alt"
                     @title={{i18n "exige_registry.edit_button"}}
                     @action={{fn @controller.openEditModal entry}}
+                    class="btn-default btn-small"
+                  />
+                {{else if entry.claimable}}
+                  <DButton
+                    @translatedLabel={{i18n "exige_registry.claim_button"}}
+                    @icon="hand-paper"
+                    @action={{fn @controller.claimEntry entry}}
                     class="btn-default btn-small"
                   />
                 {{/if}}
