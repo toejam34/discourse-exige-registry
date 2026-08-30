@@ -6,7 +6,7 @@ module ::ExigeRegistry
 
     skip_before_action :check_xhr, only: :index
     before_action :ensure_registry_enabled
-    before_action :ensure_logged_in, only: %i[create update destroy]
+    before_action :ensure_logged_in, only: %i[create update destroy claim reassign release]
     before_action :ensure_user_can_add, only: :create
 
     def index
@@ -70,6 +70,55 @@ module ::ExigeRegistry
       render json: success_json
     end
 
+    def claim
+      entry = ::ExigeRegistry::ExigeRegistryEntry.find(params[:id])
+      raise Discourse::InvalidAccess if entry.user_id.present?
+
+      entry.user = current_user
+      entry.username = current_user.username
+
+      if entry.save
+        render_serialized(entry, ::ExigeRegistry::ExigeRegistryEntrySerializer)
+      else
+        render_json_error(entry)
+      end
+    end
+
+    # Hands an entry to a different forum member. Allowed for the current
+    # owner (handing the car off to its new owner) or an admin.
+    def reassign
+      entry = ::ExigeRegistry::ExigeRegistryEntry.find(params[:id])
+      raise Discourse::InvalidAccess unless can_edit?(entry)
+
+      target_username = params.require(:username).to_s.strip
+      target_user = ::User.find_by(username_lower: target_username.downcase)
+      raise Discourse::NotFound unless target_user
+
+      entry.user = target_user
+      entry.username = target_user.username
+
+      if entry.save
+        render_serialized(entry, ::ExigeRegistry::ExigeRegistryEntrySerializer)
+      else
+        render_json_error(entry)
+      end
+    end
+
+    # Admin-only: reset an entry back to Unclaimed so anyone can claim it.
+    def release
+      raise Discourse::InvalidAccess unless current_user.admin?
+
+      entry = ::ExigeRegistry::ExigeRegistryEntry.find(params[:id])
+      entry.user = nil
+      entry.username = "Unclaimed"
+
+      if entry.save
+        render_serialized(entry, ::ExigeRegistry::ExigeRegistryEntrySerializer)
+      else
+        render_json_error(entry)
+      end
+    end
+
     private
 
     def ensure_registry_enabled
@@ -103,7 +152,7 @@ module ::ExigeRegistry
     end
 
     def entry_params
-      params.require(:entry).permit(:build_number, :side, :notes)
+      params.require(:entry).permit(:build_number, :side, :engine, :colour, :notes)
     end
   end
 end

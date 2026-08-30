@@ -2,6 +2,7 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import DButton from "discourse/components/d-button";
 import i18n from "discourse/helpers/i18n";
+import { and } from "truth-helpers";
 
 <template>
   <div class="exige-registry-container wrap">
@@ -56,6 +57,8 @@ import i18n from "discourse/helpers/i18n";
             <th>{{i18n "exige_registry.columns.owner"}}</th>
             <th>{{i18n "exige_registry.columns.build_number"}}</th>
             <th>{{i18n "exige_registry.columns.side"}}</th>
+            <th>{{i18n "exige_registry.columns.engine"}}</th>
+            <th>{{i18n "exige_registry.columns.colour"}}</th>
             <th>{{i18n "exige_registry.columns.notes"}}</th>
             <th>{{i18n "exige_registry.columns.actions"}}</th>
           </tr>
@@ -64,13 +67,17 @@ import i18n from "discourse/helpers/i18n";
           {{#each @model.entries as |entry|}}
             <tr>
               <td class="member-col">
-                {{#if entry.avatar_url}}
-                  <a href="/u/{{entry.username}}">
-                    <img src={{entry.avatar_url}} alt="" width="32" height="32" />
+                {{#if entry.user_id}}
+                  {{#if entry.avatar_url}}
+                    <a href="/u/{{entry.username}}">
+                      <img src={{entry.avatar_url}} alt="" width="32" height="32" />
+                      <span>{{entry.username}}</span>
+                    </a>
+                  {{else}}
                     <span>{{entry.username}}</span>
-                  </a>
+                  {{/if}}
                 {{else}}
-                  <span>{{entry.username}}</span>
+                  <span class="unclaimed-badge">{{i18n "exige_registry.unclaimed"}}</span>
                 {{/if}}
               </td>
               <td class="build-col">{{entry.build_number}}</td>
@@ -79,6 +86,8 @@ import i18n from "discourse/helpers/i18n";
                   <span class="side-badge side-badge--{{entry.side}}">{{entry.side}}</span>
                 {{/if}}
               </td>
+              <td class="engine-col">{{entry.engine}}</td>
+              <td class="colour-col">{{entry.colour}}</td>
               <td class="notes-col" title={{entry.notes}}>
                 {{entry.notes}}
               </td>
@@ -90,12 +99,27 @@ import i18n from "discourse/helpers/i18n";
                     @action={{fn @controller.openEditModal entry}}
                     class="btn-default btn-small"
                   />
+                {{else if entry.claimable}}
+                  <DButton
+                    @translatedLabel={{i18n "exige_registry.claim_button"}}
+                    @icon="hand-paper"
+                    @action={{fn @controller.claimEntry entry}}
+                    class="btn-default btn-small"
+                  />
+                {{/if}}
+                {{#if (and @controller.currentUser.admin entry.user_id)}}
+                  <DButton
+                    @icon="undo"
+                    @title={{i18n "exige_registry.release_button"}}
+                    @action={{fn @controller.releaseEntry entry}}
+                    class="btn-default btn-small"
+                  />
                 {{/if}}
               </td>
             </tr>
           {{else}}
             <tr>
-              <td colspan="5" class="exige-registry-empty">
+              <td colspan="7" class="exige-registry-empty">
                 <p>{{i18n "exige_registry.no_results"}}</p>
               </td>
             </tr>

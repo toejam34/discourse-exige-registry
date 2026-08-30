@@ -3,6 +3,8 @@ import { action } from "@ember/object";
 import { debounce } from "@ember/runloop";
 import { service } from "@ember/service";
 import { tracked } from "@glimmer/tracking";
+import { ajax } from "discourse/lib/ajax";
+import { popupAjaxError } from "discourse/lib/ajax-error";
 import AddEditEntryModal from "../components/modal/add-edit-entry-modal";
 
 export default class RegistryController extends Controller {
@@ -92,6 +94,34 @@ export default class RegistryController extends Controller {
         onSuccess: () => this.router.refresh(),
       },
     });
+  }
+
+  @action
+  async claimEntry(entry) {
+    if (!window.confirm(`Claim build number ${entry.build_number} as yours?`)) {
+      return;
+    }
+
+    try {
+      await ajax(`/registry/${entry.id}/claim.json`, { type: "POST" });
+      this.router.refresh();
+    } catch (error) {
+      popupAjaxError(error);
+    }
+  }
+
+  @action
+  async releaseEntry(entry) {
+    if (!window.confirm(`Release build number ${entry.build_number} back to Unclaimed?`)) {
+      return;
+    }
+
+    try {
+      await ajax(`/registry/${entry.id}/release.json`, { type: "POST" });
+      this.router.refresh();
+    } catch (error) {
+      popupAjaxError(error);
+    }
   }
 
   applySearch() {

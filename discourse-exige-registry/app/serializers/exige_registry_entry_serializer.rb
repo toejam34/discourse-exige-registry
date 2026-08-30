@@ -8,10 +8,13 @@ module ::ExigeRegistry
                :avatar_url,
                :build_number,
                :side,
+               :engine,
+               :colour,
                :notes,
                :created_at,
                :updated_at,
-               :can_edit
+               :can_edit,
+               :claimable
 
     def avatar_url
       template = object.user&.avatar_template
@@ -24,6 +27,10 @@ module ::ExigeRegistry
       return false unless scope&.user
 
       scope.user.admin? || (object.user_id.present? && object.user_id == scope.user.id)
+    end
+
+    def claimable
+      scope&.user.present? && object.user_id.nil?
     end
   end
 end
