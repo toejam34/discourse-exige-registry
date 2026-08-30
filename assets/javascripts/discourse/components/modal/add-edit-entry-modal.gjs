@@ -80,7 +80,7 @@ export default class AddEditEntryModal extends Component {
             <label>{{i18n "exige_registry.modal.engine_label"}}</label>
             <select class="form-control" value={{this.engine}} {{on "change" this.updateEngine}}>
               <option value="">-</option>
-              {{#each this.engineOptions as |option|}}
+              {{#each this.engineOptions key="@index" as |option|}}
                 <option value={{option}}>{{option}}</option>
               {{/each}}
             </select>
@@ -93,7 +93,7 @@ export default class AddEditEntryModal extends Component {
             <label>{{i18n "exige_registry.modal.colour_label"}}</label>
             <select class="form-control" value={{this.colour}} {{on "change" this.updateColour}}>
               <option value="">-</option>
-              {{#each this.colourOptions as |option|}}
+              {{#each this.colourOptions key="@index" as |option|}}
                 <option value={{option}}>{{option}}</option>
               {{/each}}
             </select>
