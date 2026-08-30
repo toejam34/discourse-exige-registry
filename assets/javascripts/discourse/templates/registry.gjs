@@ -2,6 +2,7 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import DButton from "discourse/components/d-button";
 import i18n from "discourse/helpers/i18n";
+import { and } from "truth-helpers";
 
 <template>
   <div class="exige-registry-container wrap">
@@ -99,6 +100,14 @@ import i18n from "discourse/helpers/i18n";
                     @translatedLabel={{i18n "exige_registry.claim_button"}}
                     @icon="hand-paper"
                     @action={{fn @controller.claimEntry entry}}
+                    class="btn-default btn-small"
+                  />
+                {{/if}}
+                {{#if (and @controller.currentUser.admin entry.user_id)}}
+                  <DButton
+                    @icon="undo"
+                    @title={{i18n "exige_registry.release_button"}}
+                    @action={{fn @controller.releaseEntry entry}}
                     class="btn-default btn-small"
                   />
                 {{/if}}

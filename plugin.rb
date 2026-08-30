@@ -20,6 +20,8 @@ Discourse::Application.routes.append do
   put "/registry/:id" => "exige_registry/entries#update"
   delete "/registry/:id" => "exige_registry/entries#destroy"
   post "/registry/:id/claim" => "exige_registry/entries#claim"
+  put "/registry/:id/reassign" => "exige_registry/entries#reassign"
+  post "/registry/:id/release" => "exige_registry/entries#release"
 end
 
 after_initialize do

@@ -13,7 +13,9 @@ export default class AddEditEntryModal extends Component {
   @tracked buildNumber = this.args.model?.entry?.build_number ?? "";
   @tracked side = this.args.model?.entry?.side ?? "";
   @tracked notes = this.args.model?.entry?.notes ?? "";
+  @tracked newOwnerUsername = "";
   @tracked isSaving = false;
+  @tracked isReassigning = false;
   @tracked errorMessage = "";
 
   get isEditing() {
@@ -53,6 +55,26 @@ export default class AddEditEntryModal extends Component {
             <label>{{i18n "exige_registry.modal.notes_label"}}</label>
             <textarea class="form-control" rows="5" {{on "input" this.updateNotes}}>{{this.notes}}</textarea>
           </div>
+
+          {{#if this.isEditing}}
+            <div class="control-group reassign-group">
+              <label>{{i18n "exige_registry.modal.reassign_label"}}</label>
+              <div class="reassign-row">
+                <input
+                  class="form-control"
+                  placeholder={{i18n "exige_registry.modal.reassign_placeholder"}}
+                  value={{this.newOwnerUsername}}
+                  {{on "input" this.updateNewOwnerUsername}}
+                />
+                <DButton
+                  @translatedLabel={{i18n "exige_registry.modal.reassign_button"}}
+                  @action={{this.reassign}}
+                  @disabled={{this.isReassigning}}
+                  class="btn-default"
+                />
+              </div>
+            </div>
+          {{/if}}
         </div>
       </:body>
 
@@ -82,6 +104,8 @@ export default class AddEditEntryModal extends Component {
   updateSide(event) { this.side = event.target.value; }
   @action
   updateNotes(event) { this.notes = event.target.value; }
+  @action
+  updateNewOwnerUsername(event) { this.newOwnerUsername = event.target.value; }
 
   buildPayload() {
     return {
@@ -133,6 +157,36 @@ export default class AddEditEntryModal extends Component {
       this.errorMessage = error?.message || "Unable to remove this entry.";
     } finally {
       this.isSaving = false;
+    }
+  }
+
+  @action
+  async reassign() {
+    const username = this.newOwnerUsername.trim();
+    if (!username) {
+      return;
+    }
+
+    if (!window.confirm(`Hand this entry over to ${username}?`)) {
+      return;
+    }
+
+    this.isReassigning = true;
+    this.errorMessage = "";
+
+    try {
+      await ajax(`/registry/${this.args.model.entry.id}/reassign.json`, {
+        type: "PUT",
+        data: { username },
+      });
+
+      this.args.model?.onSuccess?.();
+      this.args.closeModal();
+    } catch (error) {
+      popupAjaxError(error);
+      this.errorMessage = error?.message || "Unable to reassign this entry.";
+    } finally {
+      this.isReassigning = false;
     }
   }
 }

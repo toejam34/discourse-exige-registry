@@ -110,6 +110,20 @@ export default class RegistryController extends Controller {
     }
   }
 
+  @action
+  async releaseEntry(entry) {
+    if (!window.confirm(`Release build number ${entry.build_number} back to Unclaimed?`)) {
+      return;
+    }
+
+    try {
+      await ajax(`/registry/${entry.id}/release.json`, { type: "POST" });
+      this.router.refresh();
+    } catch (error) {
+      popupAjaxError(error);
+    }
+  }
+
   applySearch() {
     this.router.transitionTo("registry", {
       queryParams: {
