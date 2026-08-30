@@ -9,22 +9,6 @@ import i18n from "discourse/helpers/i18n";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 
-const ENGINE_OPTIONS = ["VHPD 170", "VHPD 190", "Honda NA", "Honda SC", "Duratec", "Other"];
-const COLOUR_OPTIONS = [
-  "Chrome Orange",
-  "Deep Purple",
-  "Titanium",
-  "Ruby Red",
-  "New Aluminium",
-  "Lotus Racing Green",
-  "Azure Blue",
-  "Nautilus Blue",
-  "Mustard Yellow",
-  "Black",
-  "Monaco White",
-  "Calypso Red",
-];
-
 export default class AddEditEntryModal extends Component {
   @tracked buildNumber = this.args.model?.entry?.build_number ?? "";
   @tracked side = this.args.model?.entry?.side ?? "";
@@ -35,9 +19,6 @@ export default class AddEditEntryModal extends Component {
   @tracked isSaving = false;
   @tracked isReassigning = false;
   @tracked errorMessage = "";
-
-  engineOptions = ENGINE_OPTIONS;
-  colourOptions = COLOUR_OPTIONS;
 
   get isEditing() {
     return Boolean(this.args.model?.entry?.id);
@@ -80,9 +61,12 @@ export default class AddEditEntryModal extends Component {
             <label>{{i18n "exige_registry.modal.engine_label"}}</label>
             <select class="form-control" value={{this.engine}} {{on "change" this.updateEngine}}>
               <option value="">-</option>
-              {{#each this.engineOptions key="@index" as |option|}}
-                <option value={{option}}>{{option}}</option>
-              {{/each}}
+              <option value="VHPD 170">VHPD 170</option>
+              <option value="VHPD 190">VHPD 190</option>
+              <option value="Honda NA">Honda NA</option>
+              <option value="Honda SC">Honda SC</option>
+              <option value="Duratec">Duratec</option>
+              <option value="Other">Other</option>
             </select>
             {{#if this.isOtherEngine}}
               <p class="reassign-hint">{{i18n "exige_registry.modal.engine_other_hint"}}</p>
@@ -93,9 +77,18 @@ export default class AddEditEntryModal extends Component {
             <label>{{i18n "exige_registry.modal.colour_label"}}</label>
             <select class="form-control" value={{this.colour}} {{on "change" this.updateColour}}>
               <option value="">-</option>
-              {{#each this.colourOptions key="@index" as |option|}}
-                <option value={{option}}>{{option}}</option>
-              {{/each}}
+              <option value="Chrome Orange">Chrome Orange</option>
+              <option value="Deep Purple">Deep Purple</option>
+              <option value="Titanium">Titanium</option>
+              <option value="Ruby Red">Ruby Red</option>
+              <option value="New Aluminium">New Aluminium</option>
+              <option value="Lotus Racing Green">Lotus Racing Green</option>
+              <option value="Azure Blue">Azure Blue</option>
+              <option value="Nautilus Blue">Nautilus Blue</option>
+              <option value="Mustard Yellow">Mustard Yellow</option>
+              <option value="Black">Black</option>
+              <option value="Monaco White">Monaco White</option>
+              <option value="Calypso Red">Calypso Red</option>
             </select>
           </div>
 
