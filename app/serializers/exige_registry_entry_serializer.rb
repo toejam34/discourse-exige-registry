@@ -8,6 +8,8 @@ module ::ExigeRegistry
                :avatar_url,
                :build_number,
                :side,
+               :engine,
+               :colour,
                :notes,
                :created_at,
                :updated_at,

@@ -108,6 +108,11 @@
             color: var(--tertiary);
           }
 
+          &.engine-col,
+          &.colour-col {
+            white-space: nowrap;
+          }
+
           &.notes-col {
             max-width: 320px;
             white-space: nowrap;
@@ -165,6 +170,12 @@
 }
 
 .add-edit-entry-modal {
+  .reassign-hint {
+    font-size: 0.85rem;
+    color: var(--primary-medium);
+    margin: 0.25rem 0 0 0;
+  }
+
   .reassign-group {
     border-top: 1px solid light-dark(rgba(0, 0, 0, 0.08), rgba(255, 255, 255, 0.08));
     margin-top: 0.75rem;

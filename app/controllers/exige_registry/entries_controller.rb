@@ -152,7 +152,7 @@ module ::ExigeRegistry
     end
 
     def entry_params
-      params.require(:entry).permit(:build_number, :side, :notes)
+      params.require(:entry).permit(:build_number, :side, :engine, :colour, :notes)
     end
   end
 end

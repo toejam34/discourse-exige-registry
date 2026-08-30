@@ -57,6 +57,8 @@ import { and } from "truth-helpers";
             <th>{{i18n "exige_registry.columns.owner"}}</th>
             <th>{{i18n "exige_registry.columns.build_number"}}</th>
             <th>{{i18n "exige_registry.columns.side"}}</th>
+            <th>{{i18n "exige_registry.columns.engine"}}</th>
+            <th>{{i18n "exige_registry.columns.colour"}}</th>
             <th>{{i18n "exige_registry.columns.notes"}}</th>
             <th>{{i18n "exige_registry.columns.actions"}}</th>
           </tr>
@@ -84,6 +86,8 @@ import { and } from "truth-helpers";
                   <span class="side-badge side-badge--{{entry.side}}">{{entry.side}}</span>
                 {{/if}}
               </td>
+              <td class="engine-col">{{entry.engine}}</td>
+              <td class="colour-col">{{entry.colour}}</td>
               <td class="notes-col" title={{entry.notes}}>
                 {{entry.notes}}
               </td>
@@ -115,7 +119,7 @@ import { and } from "truth-helpers";
             </tr>
           {{else}}
             <tr>
-              <td colspan="5" class="exige-registry-empty">
+              <td colspan="7" class="exige-registry-empty">
                 <p>{{i18n "exige_registry.no_results"}}</p>
               </td>
             </tr>

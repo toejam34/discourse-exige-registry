@@ -17,6 +17,8 @@ en:
         owner: "Owner"
         build_number: "Build Number"
         side: "LHD/RHD"
+        engine: "Engine"
+        colour: "Colour"
         notes: "Notes"
         actions: "Actions"
       modal:
@@ -24,6 +26,9 @@ en:
         title_edit: "Edit Registry Entry"
         build_number_label: "Build Number"
         side_label: "LHD or RHD"
+        engine_label: "Engine"
+        engine_other_hint: "Please describe the engine in the notes below."
+        colour_label: "Colour"
         notes_label: "Notes"
         save_button: "Save Entry"
         delete_button: "Remove Entry"
