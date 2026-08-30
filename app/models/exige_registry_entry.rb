@@ -28,9 +28,15 @@ module ::ExigeRegistry
     validates :colour, inclusion: { in: COLOUR_OPTIONS }, allow_blank: true
 
     before_save :sync_username_from_user
+    before_save :backfill_colour_from_notes, if: -> { colour.blank? && notes.present? }
 
     def sync_username_from_user
       self.username = user.username if user.present?
+    end
+
+    def backfill_colour_from_notes
+      match = COLOUR_OPTIONS.find { |c| notes.match?(/#{Regexp.escape(c)}/i) }
+      self.colour = match if match
     end
   end
 end

@@ -34,3 +34,22 @@ task "exige_registry:import", [:file] => :environment do |_, args|
 
   puts "Imported #{created} entries, skipped #{skipped} existing build numbers."
 end
+
+desc "Backfill the colour field from notes text for entries that don't have one set"
+task "exige_registry:backfill_colours", [] => :environment do
+  updated = 0
+  unmatched = 0
+
+  ::ExigeRegistry::ExigeRegistryEntry.where(colour: [nil, ""]).find_each do |entry|
+    next if entry.notes.blank?
+
+    entry.save! # triggers the before_save colour-matching callback
+    if entry.colour.present?
+      updated += 1
+    else
+      unmatched += 1
+    end
+  end
+
+  puts "Backfilled colour on #{updated} entries. #{unmatched} entries had notes but no colour match."
+end
