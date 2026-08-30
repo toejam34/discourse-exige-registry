@@ -12,6 +12,8 @@ en:
       filters:
         search_placeholder: "Search by owner, build number or notes..."
         all_sides: "LHD / RHD"
+        all_engines: "All Engines"
+        all_colours: "All Colours"
         reset: "Reset Filters"
       columns:
         owner: "Owner"

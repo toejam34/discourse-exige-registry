@@ -140,6 +140,14 @@ module ::ExigeRegistry
         relation = relation.where(side: params[:side])
       end
 
+      if params[:engine].present?
+        relation = relation.where(engine: params[:engine])
+      end
+
+      if params[:colour].present?
+        relation = relation.where(colour: params[:colour])
+      end
+
       if params[:q].present?
         query = "%#{::ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.downcase)}%"
         relation = relation.where(

@@ -12,11 +12,13 @@ export default class RegistryController extends Controller {
   @service modal;
   @service router;
 
-  queryParams = ["q", "page", "side"];
+  queryParams = ["q", "page", "side", "engine", "colour"];
 
   q = "";
   page = 1;
   side = "";
+  engine = "";
+  colour = "";
 
   @tracked searchValue = "";
 
@@ -45,6 +47,34 @@ export default class RegistryController extends Controller {
       queryParams: {
         q: this.q || "",
         side: event.target.value || "",
+        engine: this.engine || "",
+        colour: this.colour || "",
+        page: 1,
+      },
+    });
+  }
+
+  @action
+  onEngineChange(event) {
+    this.router.transitionTo("registry", {
+      queryParams: {
+        q: this.q || "",
+        side: this.side || "",
+        engine: event.target.value || "",
+        colour: this.colour || "",
+        page: 1,
+      },
+    });
+  }
+
+  @action
+  onColourChange(event) {
+    this.router.transitionTo("registry", {
+      queryParams: {
+        q: this.q || "",
+        side: this.side || "",
+        engine: this.engine || "",
+        colour: event.target.value || "",
         page: 1,
       },
     });
@@ -54,7 +84,7 @@ export default class RegistryController extends Controller {
   resetFilters() {
     this.searchValue = "";
     this.router.transitionTo("registry", {
-      queryParams: { q: "", side: "", page: 1 },
+      queryParams: { q: "", side: "", engine: "", colour: "", page: 1 },
     });
   }
 
@@ -129,6 +159,8 @@ export default class RegistryController extends Controller {
       queryParams: {
         q: this.searchValue || "",
         side: this.side || "",
+        engine: this.engine || "",
+        colour: this.colour || "",
         page: 1,
       },
     });

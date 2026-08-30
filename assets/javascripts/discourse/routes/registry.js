@@ -5,6 +5,8 @@ export default class RegistryRoute extends Route {
   queryParams = {
     q: { refreshModel: true },
     side: { refreshModel: true },
+    engine: { refreshModel: true },
+    colour: { refreshModel: true },
     page: { refreshModel: true },
   };
 
@@ -15,6 +17,8 @@ export default class RegistryRoute extends Route {
       data: {
         q: params.q || undefined,
         side: params.side || undefined,
+        engine: params.engine || undefined,
+        colour: params.colour || undefined,
         page,
       },
     });
