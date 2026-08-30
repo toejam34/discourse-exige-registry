@@ -1,0 +1,138 @@
+import { on } from "@ember/modifier";
+import Component from "@glimmer/component";
+import { action } from "@ember/object";
+import { tracked } from "@glimmer/tracking";
+import DButton from "discourse/components/d-button";
+import DModal from "discourse/components/d-modal";
+import DModalCancel from "discourse/components/d-modal-cancel";
+import i18n from "discourse/helpers/i18n";
+import { ajax } from "discourse/lib/ajax";
+import { popupAjaxError } from "discourse/lib/ajax-error";
+
+export default class AddEditEntryModal extends Component {
+  @tracked buildNumber = this.args.model?.entry?.build_number ?? "";
+  @tracked side = this.args.model?.entry?.side ?? "";
+  @tracked notes = this.args.model?.entry?.notes ?? "";
+  @tracked isSaving = false;
+  @tracked errorMessage = "";
+
+  get isEditing() {
+    return Boolean(this.args.model?.entry?.id);
+  }
+
+  get titleKey() {
+    return this.isEditing
+      ? "exige_registry.modal.title_edit"
+      : "exige_registry.modal.title_new";
+  }
+
+  <template>
+    <DModal
+      @title={{i18n this.titleKey}}
+      @flash={{this.errorMessage}}
+      @closeModal={{@closeModal}}
+      class="add-edit-entry-modal"
+    >
+      <:body>
+        <div class="form-horizontal">
+          <div class="control-group">
+            <label>{{i18n "exige_registry.modal.build_number_label"}}</label>
+            <input class="form-control" value={{this.buildNumber}} {{on "input" this.updateBuildNumber}} />
+          </div>
+
+          <div class="control-group">
+            <label>{{i18n "exige_registry.modal.side_label"}}</label>
+            <select class="form-control" value={{this.side}} {{on "change" this.updateSide}}>
+              <option value="">-</option>
+              <option value="LHD">LHD</option>
+              <option value="RHD">RHD</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label>{{i18n "exige_registry.modal.notes_label"}}</label>
+            <textarea class="form-control" rows="5" {{on "input" this.updateNotes}}>{{this.notes}}</textarea>
+          </div>
+        </div>
+      </:body>
+
+      <:footer>
+        {{#if this.isEditing}}
+          <DButton
+            @translatedLabel={{i18n "exige_registry.modal.delete_button"}}
+            @action={{this.remove}}
+            @disabled={{this.isSaving}}
+            class="btn-danger"
+          />
+        {{/if}}
+        <DModalCancel @close={{@closeModal}} />
+        <DButton
+          @translatedLabel={{i18n "exige_registry.modal.save_button"}}
+          @action={{this.save}}
+          @disabled={{this.isSaving}}
+          class="btn-primary"
+        />
+      </:footer>
+    </DModal>
+  </template>
+
+  @action
+  updateBuildNumber(event) { this.buildNumber = event.target.value; }
+  @action
+  updateSide(event) { this.side = event.target.value; }
+  @action
+  updateNotes(event) { this.notes = event.target.value; }
+
+  buildPayload() {
+    return {
+      entry: {
+        build_number: this.buildNumber,
+        side: this.side || null,
+        notes: this.notes,
+      },
+    };
+  }
+
+  @action
+  async save() {
+    this.isSaving = true;
+    this.errorMessage = "";
+
+    try {
+      const id = this.args.model?.entry?.id;
+      await ajax(id ? `/registry/${id}.json` : "/registry.json", {
+        type: id ? "PUT" : "POST",
+        data: this.buildPayload(),
+      });
+
+      this.args.model?.onSuccess?.();
+      this.args.closeModal();
+    } catch (error) {
+      popupAjaxError(error);
+      this.errorMessage = error?.message || "Unable to save this entry.";
+    } finally {
+      this.isSaving = false;
+    }
+  }
+
+  @action
+  async remove() {
+    if (!window.confirm("Are you sure you want to remove this entry from the registry?")) {
+      return;
+    }
+
+    this.isSaving = true;
+    this.errorMessage = "";
+
+    try {
+      await ajax(`/registry/${this.args.model.entry.id}.json`, { type: "DELETE" });
+      this.args.model?.onSuccess?.();
+      this.args.closeModal();
+    } catch (error) {
+      popupAjaxError(error);
+      this.errorMessage = error?.message || "Unable to remove this entry.";
+    } finally {
+      this.isSaving = false;
+    }
+  }
+}

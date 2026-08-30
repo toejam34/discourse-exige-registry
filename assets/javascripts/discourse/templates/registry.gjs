@@ -1,0 +1,127 @@
+import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
+import DButton from "discourse/components/d-button";
+import i18n from "discourse/helpers/i18n";
+
+<template>
+  <div class="exige-registry-container wrap">
+    <div class="exige-registry-header">
+      <h1>{{i18n "exige_registry.title"}}</h1>
+      <div class="exige-registry-actions">
+        {{#if @controller.currentUser}}
+          <DButton
+            @translatedLabel={{i18n "exige_registry.register_button"}}
+            @icon="plus"
+            @action={{@controller.openRegisterModal}}
+            class="btn-primary"
+          />
+        {{/if}}
+      </div>
+    </div>
+
+    <div class="exige-registry-filters">
+      <div class="filter-input">
+        <input
+          type="search"
+          value={{@controller.searchValue}}
+          placeholder={{i18n "exige_registry.filters.search_placeholder"}}
+          {{on "input" @controller.onSearch}}
+          class="form-control"
+          autocomplete="off"
+        />
+      </div>
+
+      <select
+        class="form-control"
+        value={{@controller.side}}
+        {{on "change" @controller.onSideChange}}
+      >
+        <option value="">{{i18n "exige_registry.filters.all_sides"}}</option>
+        <option value="LHD">LHD</option>
+        <option value="RHD">RHD</option>
+      </select>
+
+      <DButton
+        @translatedLabel={{i18n "exige_registry.filters.reset"}}
+        @icon="sync"
+        @action={{@controller.resetFilters}}
+        class="btn-default"
+      />
+    </div>
+
+    <div class="exige-registry-table-wrapper">
+      <table class="exige-registry-table">
+        <thead>
+          <tr>
+            <th>{{i18n "exige_registry.columns.owner"}}</th>
+            <th>{{i18n "exige_registry.columns.build_number"}}</th>
+            <th>{{i18n "exige_registry.columns.side"}}</th>
+            <th>{{i18n "exige_registry.columns.notes"}}</th>
+            <th>{{i18n "exige_registry.columns.actions"}}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each @model.entries as |entry|}}
+            <tr>
+              <td class="member-col">
+                {{#if entry.avatar_url}}
+                  <a href="/u/{{entry.username}}">
+                    <img src={{entry.avatar_url}} alt="" width="32" height="32" />
+                    <span>{{entry.username}}</span>
+                  </a>
+                {{else}}
+                  <span>{{entry.username}}</span>
+                {{/if}}
+              </td>
+              <td class="build-col">{{entry.build_number}}</td>
+              <td>
+                {{#if entry.side}}
+                  <span class="side-badge side-badge--{{entry.side}}">{{entry.side}}</span>
+                {{/if}}
+              </td>
+              <td class="notes-col" title={{entry.notes}}>
+                {{entry.notes}}
+              </td>
+              <td>
+                {{#if entry.can_edit}}
+                  <DButton
+                    @icon="pencil-alt"
+                    @title={{i18n "exige_registry.edit_button"}}
+                    @action={{fn @controller.openEditModal entry}}
+                    class="btn-default btn-small"
+                  />
+                {{/if}}
+              </td>
+            </tr>
+          {{else}}
+            <tr>
+              <td colspan="5" class="exige-registry-empty">
+                <p>{{i18n "exige_registry.no_results"}}</p>
+              </td>
+            </tr>
+          {{/each}}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="exige-registry-pagination">
+      <DButton
+        @icon="chevron-left"
+        @action={{@controller.previousPage}}
+        @disabled={{@controller.isFirstPage}}
+        class="btn-default"
+      />
+
+      <span class="page-indicator">
+        {{i18n "exige_registry.pagination" current=@controller.page total=@model.meta.total_pages}}
+      </span>
+
+      <DButton
+        @icon="chevron-right"
+        @action={{@controller.nextPage}}
+        @disabled={{@controller.isLastPage}}
+        class="btn-default"
+      />
+    </div>
+  </div>
+</template>

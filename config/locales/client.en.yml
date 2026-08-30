@@ -1,0 +1,29 @@
+en:
+  js:
+    exige_registry:
+      title: "Exige Registry"
+      register_button: "Register Your Exige"
+      edit_button: "Edit Entry"
+      no_results: "No cars found matching your criteria."
+      pagination: "Page {{current}} of {{total}}"
+      filters:
+        search_placeholder: "Search by owner, build number or notes..."
+        all_sides: "LHD / RHD"
+        reset: "Reset Filters"
+      columns:
+        owner: "Owner"
+        build_number: "Build Number"
+        side: "LHD/RHD"
+        notes: "Notes"
+        actions: "Actions"
+      modal:
+        title_new: "Register Your Exige"
+        title_edit: "Edit Registry Entry"
+        build_number_label: "Build Number"
+        side_label: "LHD or RHD"
+        notes_label: "Notes"
+        save_button: "Save Entry"
+        delete_button: "Remove Entry"
+        delete_confirm: "Are you sure you want to remove this entry from the registry?"
+        save_error: "Unable to save this entry."
+        delete_error: "Unable to remove this entry."
