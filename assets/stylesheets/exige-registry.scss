@@ -69,6 +69,15 @@
         padding: 12px 14px;
         white-space: nowrap;
         border-bottom: 2px solid light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.08));
+
+        &.sortable-col {
+          cursor: pointer;
+          user-select: none;
+
+          &:hover {
+            color: var(--tertiary);
+          }
+        }
       }
 
       tbody tr {

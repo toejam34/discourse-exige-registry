@@ -12,13 +12,15 @@ export default class RegistryController extends Controller {
   @service modal;
   @service router;
 
-  queryParams = ["q", "page", "side", "engine", "colour"];
+  queryParams = ["q", "page", "side", "engine", "colour", "sort", "dir"];
 
   q = "";
   page = 1;
   side = "";
   engine = "";
   colour = "";
+  sort = "updated_at";
+  dir = "desc";
 
   @tracked searchValue = "";
 
@@ -33,6 +35,13 @@ export default class RegistryController extends Controller {
 
   get isLastPage() {
     return Number(this.page) >= Number(this.model?.meta?.total_pages || 1);
+  }
+
+  get buildNumberSortIndicator() {
+    if (this.sort !== "build_number") {
+      return "";
+    }
+    return this.dir === "asc" ? " ▲" : " ▼";
   }
 
   @action
@@ -84,7 +93,15 @@ export default class RegistryController extends Controller {
   resetFilters() {
     this.searchValue = "";
     this.router.transitionTo("registry", {
-      queryParams: { q: "", side: "", engine: "", colour: "", page: 1 },
+      queryParams: { q: "", side: "", engine: "", colour: "", sort: "updated_at", dir: "desc", page: 1 },
+    });
+  }
+
+  @action
+  toggleSortByBuildNumber() {
+    const nextDir = this.sort === "build_number" && this.dir === "asc" ? "desc" : "asc";
+    this.router.transitionTo("registry", {
+      queryParams: { sort: "build_number", dir: nextDir, page: 1 },
     });
   }
 

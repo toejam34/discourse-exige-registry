@@ -7,6 +7,8 @@ export default class RegistryRoute extends Route {
     side: { refreshModel: true },
     engine: { refreshModel: true },
     colour: { refreshModel: true },
+    sort: { refreshModel: true },
+    dir: { refreshModel: true },
     page: { refreshModel: true },
   };
 
@@ -19,6 +21,8 @@ export default class RegistryRoute extends Route {
         side: params.side || undefined,
         engine: params.engine || undefined,
         colour: params.colour || undefined,
+        sort: params.sort || undefined,
+        dir: params.dir || undefined,
         page,
       },
     });

@@ -89,7 +89,9 @@ import { and } from "truth-helpers";
         <thead>
           <tr>
             <th>{{i18n "exige_registry.columns.owner"}}</th>
-            <th>{{i18n "exige_registry.columns.build_number"}}</th>
+            <th class="sortable-col" {{on "click" @controller.toggleSortByBuildNumber}}>
+              {{i18n "exige_registry.columns.build_number"}}{{@controller.buildNumberSortIndicator}}
+            </th>
             <th>{{i18n "exige_registry.columns.side"}}</th>
             <th>{{i18n "exige_registry.columns.engine"}}</th>
             <th>{{i18n "exige_registry.columns.colour"}}</th>

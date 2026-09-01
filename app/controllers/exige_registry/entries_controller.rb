@@ -22,7 +22,7 @@ module ::ExigeRegistry
           page = [params[:page].to_i, 1].max
           page = total_pages if page > total_pages
 
-          entries = entries.order(updated_at: :desc)
+          entries = entries.order(sort_clause)
                             .offset((page - 1) * per_page)
                             .limit(per_page)
 
@@ -133,6 +133,14 @@ module ::ExigeRegistry
 
     def can_edit?(entry)
       current_user.admin? || entry.user_id == current_user.id
+    end
+
+    SORTABLE_COLUMNS = %w[build_number updated_at].freeze
+
+    def sort_clause
+      column = SORTABLE_COLUMNS.include?(params[:sort]) ? params[:sort] : "updated_at"
+      direction = params[:dir] == "asc" ? :asc : :desc
+      { column => direction }
     end
 
     def apply_filters(relation)
