@@ -2,6 +2,7 @@ import { on } from "@ember/modifier";
 import Component from "@glimmer/component";
 import { action } from "@ember/object";
 import { tracked } from "@glimmer/tracking";
+import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import DButton from "discourse/components/d-button";
 import DModal from "discourse/components/d-modal";
 import DModalCancel from "discourse/components/d-modal-cancel";
@@ -50,7 +51,7 @@ export default class AddEditEntryModal extends Component {
 
           <div class="control-group">
             <label>{{i18n "exige_registry.modal.side_label"}}</label>
-            <select class="form-control" value={{this.side}} {{on "change" this.updateSide}}>
+            <select class="form-control" value={{this.side}} {{on "change" this.updateSide}} {{didInsert this.setSideSelect}}>
               <option value="">-</option>
               <option value="LHD">LHD</option>
               <option value="RHD">RHD</option>
@@ -59,7 +60,7 @@ export default class AddEditEntryModal extends Component {
 
           <div class="control-group">
             <label>{{i18n "exige_registry.modal.engine_label"}}</label>
-            <select class="form-control" value={{this.engine}} {{on "change" this.updateEngine}}>
+            <select class="form-control" value={{this.engine}} {{on "change" this.updateEngine}} {{didInsert this.setEngineSelect}}>
               <option value="">-</option>
               <option value="VHPD 170">VHPD 170</option>
               <option value="VHPD 190">VHPD 190</option>
@@ -75,7 +76,7 @@ export default class AddEditEntryModal extends Component {
 
           <div class="control-group">
             <label>{{i18n "exige_registry.modal.colour_label"}}</label>
-            <select class="form-control" value={{this.colour}} {{on "change" this.updateColour}}>
+            <select class="form-control" value={{this.colour}} {{on "change" this.updateColour}} {{didInsert this.setColourSelect}}>
               <option value="">-</option>
               <option value="Chrome Orange">Chrome Orange</option>
               <option value="Deep Purple">Deep Purple</option>
@@ -151,6 +152,13 @@ export default class AddEditEntryModal extends Component {
   updateNotes(event) { this.notes = event.target.value; }
   @action
   updateNewOwnerUsername(event) { this.newOwnerUsername = event.target.value; }
+
+  @action
+  setSideSelect(element) { element.value = this.side; }
+  @action
+  setEngineSelect(element) { element.value = this.engine; }
+  @action
+  setColourSelect(element) { element.value = this.colour; }
 
   buildPayload() {
     return {
