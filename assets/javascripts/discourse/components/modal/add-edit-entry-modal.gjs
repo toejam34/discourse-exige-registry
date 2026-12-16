@@ -85,6 +85,7 @@ export default class AddEditEntryModal extends Component {
               <option value="New Aluminium">New Aluminium</option>
               <option value="Lotus Racing Green">Lotus Racing Green</option>
               <option value="Azure Blue">Azure Blue</option>
+              <option value="Laser Blue">Laser Blue</option>
               <option value="Nautilus Blue">Nautilus Blue</option>
               <option value="Mustard Yellow">Mustard Yellow</option>
               <option value="Black">Black</option>
