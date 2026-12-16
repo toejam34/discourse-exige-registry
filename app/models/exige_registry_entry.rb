@@ -13,6 +13,7 @@ module ::ExigeRegistry
       "New Aluminium",
       "Lotus Racing Green",
       "Azure Blue",
+      "Laser Blue",
       "Nautilus Blue",
       "Mustard Yellow",
       "Black",
