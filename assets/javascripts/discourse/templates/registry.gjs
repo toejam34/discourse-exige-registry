@@ -2,7 +2,7 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import DButton from "discourse/components/d-button";
 import i18n from "discourse/helpers/i18n";
-import { and } from "truth-helpers";
+import { and, eq } from "truth-helpers";
 
 <template>
   <div class="exige-registry-container wrap">
@@ -48,12 +48,9 @@ import { and } from "truth-helpers";
         {{on "change" @controller.onEngineChange}}
       >
         <option value="">{{i18n "exige_registry.filters.all_engines"}}</option>
-        <option value="VHPD 170">VHPD 170</option>
-        <option value="VHPD 190">VHPD 190</option>
-        <option value="Honda NA">Honda NA</option>
-        <option value="Honda SC">Honda SC</option>
-        <option value="Duratec">Duratec</option>
-        <option value="Other">Other</option>
+        {{#each @controller.engineOptions as |choice|}}
+          <option value={{choice}} selected={{eq choice @controller.engine}}>{{choice}}</option>
+        {{/each}}
       </select>
 
       <select
@@ -62,19 +59,9 @@ import { and } from "truth-helpers";
         {{on "change" @controller.onColourChange}}
       >
         <option value="">{{i18n "exige_registry.filters.all_colours"}}</option>
-        <option value="Chrome Orange">Chrome Orange</option>
-        <option value="Deep Purple">Deep Purple</option>
-        <option value="Titanium">Titanium</option>
-        <option value="Ruby Red">Ruby Red</option>
-        <option value="New Aluminium">New Aluminium</option>
-        <option value="Lotus Racing Green">Lotus Racing Green</option>
-        <option value="Azure Blue">Azure Blue</option>
-        <option value="Laser Blue">Laser Blue</option>
-        <option value="Nautilus Blue">Nautilus Blue</option>
-        <option value="Mustard Yellow">Mustard Yellow</option>
-        <option value="Black">Black</option>
-        <option value="Monaco White">Monaco White</option>
-        <option value="Calypso Red">Calypso Red</option>
+        {{#each @controller.colourOptions as |choice|}}
+          <option value={{choice}} selected={{eq choice @controller.colour}}>{{choice}}</option>
+        {{/each}}
       </select>
 
       <DButton

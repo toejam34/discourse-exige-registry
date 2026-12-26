@@ -11,3 +11,13 @@ plugins:
     default: "Exige Registry"
     client: true
     description: "Title displayed on the Exige Registry page"
+  exige_registry_engine_options:
+    default: "VHPD 170|VHPD 190|Honda NA|Honda SC|Duratec|Other"
+    client: true
+    type: list
+    list_type: simple
+  exige_registry_colour_options:
+    default: "Chrome Orange|Deep Purple|Titanium|Ruby Red|New Aluminium|Lotus Racing Green|Azure Blue|Laser Blue|Nautilus Blue|Mustard Yellow|Black|Monaco White|Calypso Red"
+    client: true
+    type: list
+    list_type: simple

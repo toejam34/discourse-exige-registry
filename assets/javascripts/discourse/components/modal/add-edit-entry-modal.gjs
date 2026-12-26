@@ -1,6 +1,7 @@
 import { on } from "@ember/modifier";
 import Component from "@glimmer/component";
 import { action } from "@ember/object";
+import { service } from "@ember/service";
 import { tracked } from "@glimmer/tracking";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import DButton from "discourse/components/d-button";
@@ -9,8 +10,11 @@ import DModalCancel from "discourse/components/d-modal-cancel";
 import i18n from "discourse/helpers/i18n";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
+import { registryOptions } from "../../lib/registry-options";
 
 export default class AddEditEntryModal extends Component {
+  @service siteSettings;
+
   @tracked buildNumber = this.args.model?.entry?.build_number ?? "";
   @tracked side = this.args.model?.entry?.side ?? "";
   @tracked engine = this.args.model?.entry?.engine ?? "";
@@ -23,6 +27,20 @@ export default class AddEditEntryModal extends Component {
 
   get isEditing() {
     return Boolean(this.args.model?.entry?.id);
+  }
+
+  get engineOptions() {
+    return registryOptions(
+      this.siteSettings.exige_registry_engine_options,
+      this.args.model?.entry?.engine
+    );
+  }
+
+  get colourOptions() {
+    return registryOptions(
+      this.siteSettings.exige_registry_colour_options,
+      this.args.model?.entry?.colour
+    );
   }
 
   get isOtherEngine() {
@@ -62,12 +80,9 @@ export default class AddEditEntryModal extends Component {
             <label>{{i18n "exige_registry.modal.engine_label"}}</label>
             <select class="form-control" value={{this.engine}} {{on "change" this.updateEngine}} {{didInsert this.setEngineSelect}}>
               <option value="">-</option>
-              <option value="VHPD 170">VHPD 170</option>
-              <option value="VHPD 190">VHPD 190</option>
-              <option value="Honda NA">Honda NA</option>
-              <option value="Honda SC">Honda SC</option>
-              <option value="Duratec">Duratec</option>
-              <option value="Other">Other</option>
+              {{#each this.engineOptions as |choice|}}
+                <option value={{choice}}>{{choice}}</option>
+              {{/each}}
             </select>
             {{#if this.isOtherEngine}}
               <p class="reassign-hint">{{i18n "exige_registry.modal.engine_other_hint"}}</p>
@@ -78,19 +93,9 @@ export default class AddEditEntryModal extends Component {
             <label>{{i18n "exige_registry.modal.colour_label"}}</label>
             <select class="form-control" value={{this.colour}} {{on "change" this.updateColour}} {{didInsert this.setColourSelect}}>
               <option value="">-</option>
-              <option value="Chrome Orange">Chrome Orange</option>
-              <option value="Deep Purple">Deep Purple</option>
-              <option value="Titanium">Titanium</option>
-              <option value="Ruby Red">Ruby Red</option>
-              <option value="New Aluminium">New Aluminium</option>
-              <option value="Lotus Racing Green">Lotus Racing Green</option>
-              <option value="Azure Blue">Azure Blue</option>
-              <option value="Laser Blue">Laser Blue</option>
-              <option value="Nautilus Blue">Nautilus Blue</option>
-              <option value="Mustard Yellow">Mustard Yellow</option>
-              <option value="Black">Black</option>
-              <option value="Monaco White">Monaco White</option>
-              <option value="Calypso Red">Calypso Red</option>
+              {{#each this.colourOptions as |choice|}}
+                <option value={{choice}}>{{choice}}</option>
+              {{/each}}
             </select>
           </div>
 

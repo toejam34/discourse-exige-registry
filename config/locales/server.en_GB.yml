@@ -1,0 +1,7 @@
+en_GB:
+  site_settings:
+    exige_registry_enabled: "Enable Exige Registry plugin"
+    exige_registry_allow_all_users_to_add: "Allow all registered members to add their car"
+    exige_registry_title: "Title for Exige Registry navigation and header"
+    exige_registry_engine_options: "Engines that members can choose in the Exige Registry, in the order they are shown. Choosing \"Other\" asks the member to describe the engine in the notes. Cars already registered with an engine you remove keep it."
+    exige_registry_colour_options: "Colours that members can choose in the Exige Registry, in the order they are shown. Cars already registered with a colour you remove keep it."

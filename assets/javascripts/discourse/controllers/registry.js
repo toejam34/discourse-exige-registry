@@ -6,11 +6,13 @@ import { tracked } from "@glimmer/tracking";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import AddEditEntryModal from "../components/modal/add-edit-entry-modal";
+import { registryOptions } from "../lib/registry-options";
 
 export default class RegistryController extends Controller {
   @service currentUser;
   @service modal;
   @service router;
+  @service siteSettings;
 
   queryParams = ["q", "page", "side", "engine", "colour", "sort", "dir"];
 
@@ -27,6 +29,20 @@ export default class RegistryController extends Controller {
   constructor(...args) {
     super(...args);
     this.searchValue = this.q || "";
+  }
+
+  get engineOptions() {
+    return registryOptions(
+      this.siteSettings.exige_registry_engine_options,
+      this.engine
+    );
+  }
+
+  get colourOptions() {
+    return registryOptions(
+      this.siteSettings.exige_registry_colour_options,
+      this.colour
+    );
   }
 
   get isFirstPage() {

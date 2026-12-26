@@ -16,7 +16,19 @@ Minimal vehicle registry for exiges.com's Discourse forum — build number, LHD/
 - **Owner** — set automatically from the logged-in forum account (not free text)
 - **Build Number**
 - **LHD / RHD**
+- **Engine**
+- **Colour**
 - **Notes**
+
+## Changing the engine and colour choices
+
+In the admin panel, open the plugin's settings (search the settings for
+`exige_registry`) and edit **exige registry engine options** or **exige registry
+colour options**. New choices appear in the registry's form and filters after a
+page refresh; no rebuild is needed.
+
+Cars already registered with a choice you remove keep it. Renaming a choice does
+not rename it on existing cars.
 
 ## Install from GitHub
 
