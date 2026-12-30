@@ -7,6 +7,7 @@ Minimal vehicle registry for exiges.com's Discourse forum — build number, LHD/
 - Public registry directory at `/registry`
 - Search by owner (username), build number and notes
 - Filter by LHD / RHD
+- Sort by owner, build number, LHD / RHD, engine or colour by clicking the column heading
 - Registered members can add their own car when `exige_registry_allow_all_users_to_add` is enabled
 - Registering a build number that is listed as Unclaimed claims that entry instead of adding a second one
 - Owners and administrators can edit/remove entries
