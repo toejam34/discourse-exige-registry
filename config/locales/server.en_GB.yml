@@ -3,30 +3,9 @@ en_GB:
     already_yours: "You have already registered build number %{build_number}. Edit that entry instead."
     page: "Page %{page}"
     description: "Browse %{total} Lotus Exige cars in the owners' registry, with build number, LHD or RHD, engine, colour and owner."
-  exige_instagram:
-    link: "See this post on Instagram"
-    topic_title: "%{site} on Instagram"
-    topic_intro: "New posts from [our Instagram account](%{url}) appear here."
-    problem_title: "Instagram posts are not being added"
-    problem_body: |
-      New Instagram posts are not being added to the forum at the moment.
-
-      %{problem}
-
-      You can fix this in the [Instagram settings](%{base_url}/admin/site_settings/category/all_results?filter=exige_instagram). The forum tries again every 30 minutes.
-    problems:
-      token: "There is no Instagram access token in the settings."
-      category: "No category is chosen for the Instagram topic."
-      account: "The access token does not give access to the Instagram account \"%{username}\"."
-      api: "Instagram refused the request, which often means that a new access token is needed. Instagram said: %{message}"
   site_settings:
     exige_registry_enabled: "Enable Exige Registry plugin"
     exige_registry_allow_all_users_to_add: "Allow all registered members to add their car"
     exige_registry_title: "Title for Exige Registry navigation and header"
     exige_registry_engine_options: "Engines that members can choose in the Exige Registry, in the order they are shown. Choosing \"Other\" asks the member to describe the engine in the notes. Cars already registered with an engine you remove keep it."
     exige_registry_colour_options: "Colours that members can choose in the Exige Registry, in the order they are shown. Cars already registered with a colour you remove keep it."
-    exige_instagram_enabled: "Add new posts from the forum's Instagram account to a topic. They are shown through Instagram, not copied."
-    exige_instagram_access_token: "Access token for the Instagram account, made in Meta's developer or business settings. Keep it private."
-    exige_instagram_username: "Instagram account to show posts from. The access token must have access to it."
-    exige_instagram_category: "Category for the Instagram topic. The topic is made with the first post. You can move or rename it afterwards."
-    exige_instagram_first_posts: "How many recent Instagram posts to add the first time"

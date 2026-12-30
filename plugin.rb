@@ -2,14 +2,13 @@
 
 # name: discourse-exige-registry
 # about: A simple build-number registry (build #, LHD/RHD, notes, owner) for exiges.com
-# version: 0.2.0
+# version: 0.1.0
 # authors: Andy
 # url: https://github.com/toejam34/discourse-exige-registry
 
 enabled_site_setting :exige_registry_enabled
 
 register_asset "stylesheets/exige-registry.scss"
-register_asset "stylesheets/exige-instagram.scss"
 
 module ::ExigeRegistry
   PLUGIN_NAME = "discourse-exige-registry"
@@ -31,7 +30,4 @@ after_initialize do
   require_relative "app/models/exige_registry_entry"
   require_relative "app/serializers/exige_registry_entry_serializer"
   require_relative "app/controllers/exige_registry/entries_controller"
-  require_relative "lib/exige_registry/instagram/client"
-  require_relative "lib/exige_registry/instagram/importer"
-  require_relative "app/jobs/scheduled/exige_instagram_import"
 end
