@@ -1,0 +1,38 @@
+<% content_for(:title) { @page_title } %>
+
+<% content_for :head do %>
+  <%= raw crawlable_meta_data(title: @page_title, description: @description_meta, url: "#{Discourse.base_url}#{registry_page_path(@meta[:page])}") %>
+<% end %>
+
+<h1><%= @title %></h1>
+
+<table class="exige-registry-table">
+  <thead>
+    <tr>
+      <% %w[owner build_number side engine colour notes].each do |column| %>
+        <th><%= t "js.exige_registry.columns.#{column}" %></th>
+      <% end %>
+    </tr>
+  </thead>
+  <tbody>
+    <% @entries.each do |entry| %>
+      <tr>
+        <td><%= entry.user_id ? entry.username : t("js.exige_registry.unclaimed") %></td>
+        <td><%= entry.build_number %></td>
+        <td><%= entry.side %></td>
+        <td><%= entry.engine %></td>
+        <td><%= entry.colour %></td>
+        <td><%= entry.notes %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p>
+  <% if @meta[:page] > 1 %>
+    <a href="<%= path registry_page_path(@meta[:page] - 1) %>" rel="prev"><%= t "prev_page" %></a>
+  <% end %>
+  <% if @meta[:page] < @meta[:total_pages] %>
+    <a href="<%= path registry_page_path(@meta[:page] + 1) %>" rel="next"><%= t "next_page" %></a>
+  <% end %>
+</p>

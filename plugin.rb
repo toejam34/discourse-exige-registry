@@ -25,6 +25,8 @@ Discourse::Application.routes.append do
 end
 
 after_initialize do
+  ::ActionController::Base.prepend_view_path File.expand_path("../app/views", __FILE__)
+
   require_relative "app/models/exige_registry_entry"
   require_relative "app/serializers/exige_registry_entry_serializer"
   require_relative "app/controllers/exige_registry/entries_controller"

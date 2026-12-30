@@ -9,6 +9,7 @@ Minimal vehicle registry for exiges.com's Discourse forum — build number, LHD/
 - Filter by LHD / RHD
 - Registered members can add their own car when `exige_registry_allow_all_users_to_add` is enabled
 - Owners and administrators can edit/remove entries
+- A plain HTML version of the directory for search engines, so the listed cars can be found on Google
 - Light/dark theme-friendly styling
 
 ## Fields
