@@ -125,4 +125,91 @@ RSpec.describe ExigeRegistry::EntriesController do
       expect(response.parsed_body["entries"].map { |entry| entry["build_number"] }).to eq(["334"])
     end
   end
+
+  describe "registering a car" do
+    fab!(:member) { Fabricate(:user, username: "new_member") }
+
+    def register(attributes)
+      post "/registry.json", params: { entry: attributes }
+    end
+
+    before { sign_in(member) }
+
+    it "claims the unclaimed entry for that build number and fills it in" do
+      entry =
+        create_entry(
+          user: nil,
+          username: "Unclaimed",
+          build_number: "079",
+          side: "RHD",
+          colour: "Black",
+        )
+
+      expect {
+        register(build_number: "079", side: "", engine: "Other", notes: "Track car")
+      }.not_to change { ExigeRegistry::ExigeRegistryEntry.count }
+
+      expect(response.status).to eq(200)
+      expect(entry.reload).to have_attributes(
+        user_id: member.id,
+        username: "new_member",
+        side: "RHD",
+        colour: "Black",
+        engine: "Other",
+        notes: "Track car",
+      )
+    end
+
+    it "keeps notes already on the unclaimed entry" do
+      entry = create_entry(user: nil, username: "Unclaimed", notes: "Black Audi UK RHD")
+
+      register(build_number: "514", notes: "21k miles")
+
+      expect(entry.reload.notes).to eq("21k miles\nBlack Audi UK RHD")
+    end
+
+    it "recognises the build number however it is typed" do
+      entry = create_entry(user: nil, username: "Unclaimed", build_number: "079")
+
+      register(build_number: " 79 ")
+
+      expect(entry.reload).to have_attributes(user_id: member.id, build_number: "079")
+    end
+
+    it "leaves the unclaimed entry alone when the details are not valid" do
+      entry = create_entry(user: nil, username: "Unclaimed")
+
+      register(build_number: "514", engine: "Steam")
+
+      expect(response.status).to eq(422)
+      expect(entry.reload.user_id).to be_nil
+    end
+
+    it "does not register the same car to the same member twice" do
+      create_entry(user: member)
+
+      expect { register(build_number: "514") }.not_to change {
+        ExigeRegistry::ExigeRegistryEntry.count
+      }
+
+      expect(response.status).to eq(422)
+      expect(response.parsed_body["errors"].first).to include("514")
+    end
+
+    it "still adds a new entry when nobody has listed the build number" do
+      create_entry(user: nil, username: "Unclaimed", build_number: "100")
+
+      expect { register(build_number: "10") }.to change {
+        ExigeRegistry::ExigeRegistryEntry.count
+      }.by(1)
+    end
+
+    it "does not match entries that have no build number" do
+      entry = create_entry(user: nil, username: "Unclaimed", build_number: "")
+
+      register(build_number: "", notes: "Unknown build")
+
+      expect(entry.reload.user_id).to be_nil
+    end
+  end
 end

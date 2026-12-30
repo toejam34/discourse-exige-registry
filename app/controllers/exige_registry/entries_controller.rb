@@ -27,8 +27,26 @@ module ::ExigeRegistry
       end
     end
 
+    # A car that is already listed without an owner is claimed rather than added
+    # a second time.
     def create
-      entry = ::ExigeRegistry::ExigeRegistryEntry.new(entry_params)
+      attributes = entry_params
+      same_car = ::ExigeRegistry::ExigeRegistryEntry.with_build_number(attributes[:build_number])
+
+      if same_car.exists?(user_id: current_user.id)
+        return(
+          render_json_error(
+            I18n.t("exige_registry.already_yours", build_number: attributes[:build_number].strip),
+          )
+        )
+      end
+
+      entry = same_car.where(user_id: nil).order(:id).first
+      if entry
+        entry.fill_in(attributes.except(:build_number))
+      else
+        entry = ::ExigeRegistry::ExigeRegistryEntry.new(attributes)
+      end
       entry.user = current_user
       entry.username = current_user.username
 
