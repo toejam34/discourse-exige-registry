@@ -26,12 +26,30 @@ module ::ExigeRegistry
     before_save :sync_username_from_user
     before_save :backfill_colour_from_notes, if: -> { colour.blank? && notes.present? }
 
+    # Ignores case, surrounding spaces and leading zeros, so "79" finds "079".
+    def self.with_build_number(build_number)
+      normalized = build_number.to_s.strip.downcase.sub(/\A0+/, "")
+      return none if normalized.blank?
+
+      where("LTRIM(LOWER(TRIM(build_number)), '0') = ?", normalized)
+    end
+
     def self.engine_options
       SiteSetting.exige_registry_engine_options.split("|")
     end
 
     def self.colour_options
       SiteSetting.exige_registry_colour_options.split("|")
+    end
+
+    # Applies the details a member gave without losing the ones already listed.
+    def fill_in(attributes)
+      details = attributes.to_h.symbolize_keys.compact_blank
+      new_notes = details[:notes]
+      if new_notes && notes.present? && new_notes.exclude?(notes)
+        details[:notes] = "#{new_notes}\n#{notes}"
+      end
+      assign_attributes(details)
     end
 
     def sync_username_from_user

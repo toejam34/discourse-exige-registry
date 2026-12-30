@@ -1,5 +1,6 @@
 en:
   exige_registry:
+    already_yours: "You have already registered build number %{build_number}. Edit that entry instead."
     page: "Page %{page}"
     description: "Browse %{total} Lotus Exige cars in the owners' registry, with build number, LHD or RHD, engine, colour and owner."
   site_settings:
