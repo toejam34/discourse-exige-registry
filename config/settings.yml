@@ -21,3 +21,17 @@ plugins:
     client: true
     type: list
     list_type: simple
+  exige_instagram_enabled:
+    default: false
+  exige_instagram_access_token:
+    default: ""
+    secret: true
+  exige_instagram_username:
+    default: "exigesdotcom"
+  exige_instagram_category:
+    type: category
+    default: ""
+  exige_instagram_first_posts:
+    default: 5
+    min: 1
+    max: 25
