@@ -184,12 +184,25 @@ module ::ExigeRegistry
       current_user.admin? || entry.user_id == current_user.id
     end
 
-    SORTABLE_COLUMNS = %w[build_number updated_at].freeze
+    # Build numbers are text, so sort them by their digits: 1146 comes after 604.
+    BUILD_NUMBER_ORDER = "NULLIF(REGEXP_REPLACE(build_number, '[^0-9]', '', 'g'), '')::numeric"
 
+    SORT_EXPRESSIONS = {
+      "owner" => "CASE WHEN user_id IS NOT NULL THEN LOWER(username) END",
+      "build_number" => BUILD_NUMBER_ORDER,
+      "side" => "NULLIF(side, '')",
+      "engine" => "LOWER(NULLIF(engine, ''))",
+      "colour" => "LOWER(NULLIF(colour, ''))",
+    }.freeze
+
+    # Cars missing the sorted detail (or an owner) go last in both directions, and
+    # cars that share it are listed by build number.
     def sort_clause
-      column = SORTABLE_COLUMNS.include?(params[:sort]) ? params[:sort] : "updated_at"
-      direction = params[:dir] == "asc" ? :asc : :desc
-      { column => direction }
+      direction = params[:dir] == "asc" ? "ASC" : "DESC"
+      expression = SORT_EXPRESSIONS[params[:sort]]
+      return { "updated_at" => direction.downcase.to_sym } unless expression
+
+      Arel.sql("#{expression} #{direction} NULLS LAST, #{BUILD_NUMBER_ORDER} ASC NULLS LAST")
     end
 
     def apply_filters(relation)

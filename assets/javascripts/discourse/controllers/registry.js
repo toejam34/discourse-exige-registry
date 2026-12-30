@@ -8,6 +8,8 @@ import { popupAjaxError } from "discourse/lib/ajax-error";
 import AddEditEntryModal from "../components/modal/add-edit-entry-modal";
 import { registryOptions } from "../lib/registry-options";
 
+const SORTABLE_COLUMNS = ["owner", "build_number", "side", "engine", "colour"];
+
 export default class RegistryController extends Controller {
   @service currentUser;
   @service modal;
@@ -21,9 +23,8 @@ export default class RegistryController extends Controller {
   side = "";
   engine = "";
   colour = "";
-  sort = "updated_at";
-  dir = "desc";
-
+  @tracked sort = "updated_at";
+  @tracked dir = "desc";
   @tracked searchValue = "";
 
   constructor(...args) {
@@ -53,11 +54,17 @@ export default class RegistryController extends Controller {
     return Number(this.page) >= Number(this.model?.meta?.total_pages || 1);
   }
 
-  get buildNumberSortIndicator() {
-    if (this.sort !== "build_number") {
-      return "";
-    }
-    return this.dir === "asc" ? " ▲" : " ▼";
+  get sortableColumns() {
+    return SORTABLE_COLUMNS.map((key) => {
+      const sorted = this.sort === key;
+      const ascending = this.dir === "asc";
+      return {
+        key,
+        label: `exige_registry.columns.${key}`,
+        indicator: sorted ? (ascending ? " ▲" : " ▼") : "",
+        ariaSort: sorted ? (ascending ? "ascending" : "descending") : "none",
+      };
+    });
   }
 
   @action
@@ -114,10 +121,10 @@ export default class RegistryController extends Controller {
   }
 
   @action
-  toggleSortByBuildNumber() {
-    const nextDir = this.sort === "build_number" && this.dir === "asc" ? "desc" : "asc";
+  sortBy(key) {
+    const nextDir = this.sort === key && this.dir === "asc" ? "desc" : "asc";
     this.router.transitionTo("registry", {
-      queryParams: { sort: "build_number", dir: nextDir, page: 1 },
+      queryParams: { sort: key, dir: nextDir, page: 1 },
     });
   }
 

@@ -126,6 +126,50 @@ RSpec.describe ExigeRegistry::EntriesController do
     end
   end
 
+  describe "sorting" do
+    def sorted_builds(sort, dir)
+      get "/registry.json", params: { sort: sort, dir: dir }
+      expect(response.status).to eq(200)
+      response.parsed_body["entries"].map { |entry| entry["build_number"] }
+    end
+
+    it "orders build numbers by number, not as text" do
+      %w[1146 604 037].each { |number| create_entry(build_number: number) }
+
+      expect(sorted_builds("build_number", "asc")).to eq(%w[037 604 1146])
+      expect(sorted_builds("build_number", "desc")).to eq(%w[1146 604 037])
+    end
+
+    it "lists unclaimed cars after owned ones in both directions" do
+      zed = Fabricate(:user, username: "Zed")
+      create_entry(build_number: "1", user: nil, username: "Unclaimed")
+      create_entry(build_number: "2", user: zed)
+      create_entry(build_number: "3")
+
+      expect(sorted_builds("owner", "asc")).to eq(%w[3 2 1])
+      expect(sorted_builds("owner", "desc")).to eq(%w[2 3 1])
+    end
+
+    it "sorts the other columns with blanks last and ties by build number" do
+      create_entry(build_number: "1", side: "", engine: nil, colour: "")
+      create_entry(build_number: "20", side: "LHD", engine: "Duratec", colour: "Black")
+      create_entry(build_number: "3", side: "RHD", engine: "Other", colour: "Titanium")
+      create_entry(build_number: "4", side: "LHD", engine: "Duratec", colour: "Black")
+
+      %w[side engine colour].each do |column|
+        expect(sorted_builds(column, "asc")).to eq(%w[4 20 3 1])
+        expect(sorted_builds(column, "desc")).to eq(%w[3 4 20 1])
+      end
+    end
+
+    it "falls back to the latest update for an unknown column" do
+      create_entry(build_number: "1", updated_at: 2.days.ago)
+      create_entry(build_number: "2", updated_at: 1.day.ago)
+
+      expect(sorted_builds("id; DROP TABLE users", "desc")).to eq(%w[2 1])
+    end
+  end
+
   describe "registering a car" do
     fab!(:member) { Fabricate(:user, username: "new_member") }
 

@@ -76,13 +76,16 @@ import { and, eq } from "truth-helpers";
       <table class="exige-registry-table">
         <thead>
           <tr>
-            <th>{{i18n "exige_registry.columns.owner"}}</th>
-            <th class="sortable-col" {{on "click" @controller.toggleSortByBuildNumber}}>
-              {{i18n "exige_registry.columns.build_number"}}{{@controller.buildNumberSortIndicator}}
-            </th>
-            <th>{{i18n "exige_registry.columns.side"}}</th>
-            <th>{{i18n "exige_registry.columns.engine"}}</th>
-            <th>{{i18n "exige_registry.columns.colour"}}</th>
+            {{#each @controller.sortableColumns key="key" as |column|}}
+              <th
+                class="sortable-col"
+                data-sort={{column.key}}
+                aria-sort={{column.ariaSort}}
+                {{on "click" (fn @controller.sortBy column.key)}}
+              >
+                {{i18n column.label}}{{column.indicator}}
+              </th>
+            {{/each}}
             <th>{{i18n "exige_registry.columns.notes"}}</th>
             <th>{{i18n "exige_registry.columns.actions"}}</th>
           </tr>
