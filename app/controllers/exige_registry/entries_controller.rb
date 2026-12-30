@@ -9,32 +9,20 @@ module ::ExigeRegistry
     before_action :ensure_logged_in, only: %i[create update destroy claim reassign release]
     before_action :ensure_user_can_add, only: :create
 
+    DEFAULT_PER_PAGE = 50
+
     def index
       respond_to do |format|
-        format.html { render "default/empty" }
+        format.html { use_crawler_layout? ? render_crawler_page : render("default/empty") }
         format.json do
-          entries = ::ExigeRegistry::ExigeRegistryEntry.includes(:user)
-          entries = apply_filters(entries)
-
-          total_count = entries.count
-          per_page = (params[:per_page].presence || 50).to_i.clamp(10, 100)
-          total_pages = [(total_count.to_f / per_page).ceil, 1].max
-          page = [params[:page].to_i, 1].max
-          page = total_pages if page > total_pages
-
-          entries = entries.order(sort_clause)
-                            .offset((page - 1) * per_page)
-                            .limit(per_page)
+          entries = apply_filters(::ExigeRegistry::ExigeRegistryEntry.all)
+          per_page = (params[:per_page].presence || DEFAULT_PER_PAGE).to_i.clamp(10, 100)
+          entries, meta = paginate(entries, sort_clause, per_page)
 
           render json: {
-            entries: serialize_data(entries, ::ExigeRegistry::ExigeRegistryEntrySerializer),
-            meta: {
-              total: total_count,
-              total_pages: total_pages,
-              page: page,
-              per_page: per_page,
-            },
-          }
+                   entries: serialize_data(entries, ::ExigeRegistry::ExigeRegistryEntrySerializer),
+                   meta: meta,
+                 }
         end
       end
     end
@@ -121,6 +109,49 @@ module ::ExigeRegistry
 
     private
 
+    # The plain page search engines get instead of the Ember app. It has the same
+    # cars per page, in the same order, as the registry's default view, so a
+    # search result leads to the page the car is on. Filters are ignored and the
+    # canonical URL leaves them out, so filtered links don't count as extra pages.
+    def render_crawler_page
+      @entries, @meta =
+        paginate(
+          ::ExigeRegistry::ExigeRegistryEntry.all,
+          { "updated_at" => :desc },
+          DEFAULT_PER_PAGE,
+        )
+      @title = SiteSetting.exige_registry_title
+      page_title = @title
+      page_title += " - #{I18n.t("exige_registry.page", page: @meta[:page])}" if @meta[:page] > 1
+      @page_title = "#{page_title} - #{SiteSetting.title}"
+      @description_meta = I18n.t("exige_registry.description", total: @meta[:total])
+      canonical_url("#{Discourse.base_url}#{registry_page_path(@meta[:page])}")
+
+      render :index
+    end
+
+    def registry_page_path(page)
+      page > 1 ? "/registry?page=#{page}" : "/registry"
+    end
+    helper_method :registry_page_path
+
+    def paginate(entries, order, per_page)
+      total_count = entries.count
+      total_pages = [(total_count.to_f / per_page).ceil, 1].max
+      page = params[:page].to_s.to_i.clamp(1, total_pages)
+
+      # The id settles ties, so that no car is repeated or missed between pages.
+      entries =
+        entries
+          .includes(:user)
+          .order(order)
+          .order(id: :desc)
+          .offset((page - 1) * per_page)
+          .limit(per_page)
+
+      [entries, { total: total_count, total_pages: total_pages, page: page, per_page: per_page }]
+    end
+
     def ensure_registry_enabled
       raise Discourse::NotFound unless SiteSetting.exige_registry_enabled
     end
@@ -148,20 +179,17 @@ module ::ExigeRegistry
         relation = relation.where(side: params[:side])
       end
 
-      if params[:engine].present?
-        relation = relation.where(engine: params[:engine])
-      end
+      relation = relation.where(engine: params[:engine]) if params[:engine].present?
 
-      if params[:colour].present?
-        relation = relation.where(colour: params[:colour])
-      end
+      relation = relation.where(colour: params[:colour]) if params[:colour].present?
 
       if params[:q].present?
         query = "%#{::ActiveRecord::Base.sanitize_sql_like(params[:q].to_s.downcase)}%"
-        relation = relation.where(
-          "LOWER(username) LIKE :q OR LOWER(build_number) LIKE :q OR LOWER(notes) LIKE :q",
-          q: query,
-        )
+        relation =
+          relation.where(
+            "LOWER(username) LIKE :q OR LOWER(build_number) LIKE :q OR LOWER(notes) LIKE :q",
+            q: query,
+          )
       end
 
       relation

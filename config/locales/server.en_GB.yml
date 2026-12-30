@@ -1,4 +1,7 @@
 en_GB:
+  exige_registry:
+    page: "Page %{page}"
+    description: "Browse %{total} Lotus Exige cars in the owners' registry, with build number, LHD or RHD, engine, colour and owner."
   site_settings:
     exige_registry_enabled: "Enable Exige Registry plugin"
     exige_registry_allow_all_users_to_add: "Allow all registered members to add their car"
